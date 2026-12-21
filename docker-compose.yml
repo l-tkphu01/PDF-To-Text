@@ -1,0 +1,22 @@
+services:
+  docextract:
+    build: .
+    image: docextract:latest
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./storage:/app/storage
+    # Giới hạn CPU/RAM cho toàn bộ tiến trình OCR và LibreOffice
+    cpus: "8.0"
+    mem_limit: 6g
+    pids_limit: 512
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    # Tài liệu được xử lý hoàn toàn cục bộ: không cần Internet khi chạy.
+    # Bỏ comment dòng dưới để chặn hẳn mạng ra ngoài (khi đó không dùng được "Tải từ URL"):
+    # network_mode: none  # (không tương thích với ports; dùng mạng internal nếu cần)
