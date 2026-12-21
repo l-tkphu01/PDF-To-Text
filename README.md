@@ -27,16 +27,38 @@ Phạm vi: *chỉ* chuyển đổi thành Searchable PDF (không có chatbot, RA
 
 ## 2. Cài đặt nhanh bằng Docker (khuyến nghị)
 
+**Yêu cầu máy:** Windows 10/11, macOS hoặc Linux · RAM ≥ 8 GB · ổ đĩa trống ≥ 15 GB · **không cần card NVIDIA** (OCR chạy bằng CPU) · cần Internet ở **lần build đầu tiên**.
+
+Chỉ cần cài 2 phần mềm: [Git](https://git-scm.com/downloads) và [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows: bật WSL2 backend). Không cần cài Python, Node, Tesseract hay LibreOffice – Docker tự lo hết.
+
 ### Windows (Docker Desktop hoặc WSL2)
-1. Cài [Docker Desktop](https://www.docker.com/products/docker-desktop/) (bật WSL2 backend) và khởi động.
-2. Mở PowerShell tại thư mục dự án:
+1. Mở Docker Desktop và chờ đến khi báo *Engine running*.
+2. Mở PowerShell:
    ```powershell
-   Copy-Item .env.example .env
+   git clone https://github.com/l-tkphu01/PDF-To-Text.git
+   cd PDF-To-Text
+   Copy-Item .env.example .env      # không bắt buộc, dùng để chỉnh cấu hình
    docker compose up --build -d
    ```
 3. Mở <http://localhost:8000>.
 
-Lần build đầu tải Tesseract, LibreOffice, `tessdata_fast`/`tessdata_best`, RapidOCR (PaddleOCR DBNet) và trọng số VietOCR (`vgg_seq2seq`, `vgg_transformer`) nên mất vài phút; sau đó chạy hoàn toàn **offline**.
+Lần build đầu tải Tesseract, LibreOffice, `tessdata_fast`/`tessdata_best`, RapidOCR (PaddleOCR DBNet) và trọng số VietOCR (`vgg_seq2seq`, `vgg_transformer`) nên mất **khoảng 10–20 phút** (tùy mạng, image ~ vài GB); những lần sau chỉ mất vài giây và chạy hoàn toàn **offline**.
+
+**Các lệnh thường dùng:**
+
+| Việc cần làm | Lệnh |
+|---|---|
+| Tắt tool | `docker compose down` |
+| Bật lại (không build lại) | `docker compose up -d` |
+| Xem log khi lỗi | `docker compose logs -f` |
+| Cập nhật bản mới từ GitHub | `git pull` rồi `docker compose up --build -d` |
+
+**Máy mạnh:** mặc định container dùng 2 CPU / 4 GB RAM cho an toàn. Có thể tăng trong `.env`, ví dụ `DOCEXTRACT_CPUS=8` và `DOCEXTRACT_MEM=6g` (không đặt số CPU lớn hơn số luồng CPU của máy).
+
+**Lỗi hay gặp:**
+- `open //./pipe/dockerDesktopLinuxEngine` → Docker Desktop chưa bật.
+- `port is already allocated` → cổng 8000 đang bị chiếm: đổi `"8000:8000"` thành `"8080:8000"` trong `docker-compose.yml` rồi mở <http://localhost:8080>.
+- Build lỗi giữa chừng do mạng (`curl`/`pip` timeout) → chạy lại `docker compose up --build -d` (các bước đã xong được giữ trong cache).
 
 ### Linux VPS
 ```bash
