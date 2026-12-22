@@ -11,3 +11,4 @@ storage/temp/*
 !storage/*/.gitkeep
 *.log
 *.tsbuildinfo
+*.md

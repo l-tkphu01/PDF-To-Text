@@ -97,12 +97,14 @@ def read_meta(d: Path) -> dict | None:
 
 
 def cleanup_old(root: Path, max_age_hours: int) -> int:
-    """Xóa thư mục con cũ hơn max_age_hours. Trả về số thư mục đã xóa."""
+    """Xóa thư mục con cũ hơn max_age_hours (bỏ qua tệp ẩn như .gitkeep). Trả về số mục đã xóa."""
     if max_age_hours <= 0 or not root.exists():
         return 0
     cutoff = time.time() - max_age_hours * 3600
     n = 0
     for child in root.iterdir():
+        if child.name.startswith("."):
+            continue
         try:
             if child.stat().st_mtime < cutoff:
                 shutil.rmtree(child, ignore_errors=True) if child.is_dir() else child.unlink(missing_ok=True)
